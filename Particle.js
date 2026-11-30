@@ -11,20 +11,9 @@ class Particle {
 
   display() {
     let a = abs(this.wave);
-    let size = map(a, 0, 1, 1, 7);
 
     noStroke();
-    if (signal && a > 0) {
-      // 송신자 색으로 물들임 (TX: 주황, RX: 파랑)
-      let c = signal.color;
-      fill(
-        lerp(15, red(c), a),
-        lerp(15, green(c), a),
-        lerp(15, blue(c), a)
-      );
-    } else {
-      fill(15);
-    }
-    circle(this.position.x, this.position.y, size);
+    fill(map(a, 0, 1, 0, 255));
+    circle(this.position.x, this.position.y, map(a, 0, 1, 1, 7));
   }
 }
