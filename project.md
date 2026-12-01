@@ -1,0 +1,60 @@
+# Ceramic Sound
+
+물뿌리개로 물을 뿌리면, 물방울이 오브젝트·repeller·attractor에 닿으며 소리가 나는 p5.js 스케치.
+
+브랜치: `ceramic_sound`
+
+## 실행
+
+브라우저 사운드 정책 때문에 로컬 서버로 여는 것을 권장.
+
+```
+python -m http.server 8123
+```
+
+→ http://localhost:8123 접속 후 화면을 한 번 클릭하면 소리가 켜짐.
+
+## 조작
+
+| 입력 | 동작 |
+| --- | --- |
+| 마우스 누르기 | 마우스 위치에서 물 뿌리기 (오른쪽 아래로 퍼짐) |
+| `R` | 마우스 위치에 repeller 추가 |
+| `A` | 마우스 위치에 attractor 추가 |
+| 점 드래그 | repeller / attractor 옮기기 |
+| 마우스 휠 | 물의 양 (1~10) |
+
+## 소리 규칙
+
+| 물체 | 효과 | 소리 | 음높이 |
+| --- | --- | --- | --- |
+| 오브젝트 (원) | 물이 표면을 타고 흘러내림 | 사인파 | 맞은 위치: 왼쪽 400Hz → 오른쪽 1600Hz |
+| repeller (빨강) | 물을 밀어냄 | 삼각파, 낮은 '웅' | 가까울수록 낮게 (250 → 120Hz) |
+| attractor (초록) | 물을 끌어당김 | 사각파, 높은 '삑' | 가까울수록 높게 (1000 → 2000Hz) |
+
+- 물의 양이 많을수록 소리가 커짐.
+- 소리는 0.3초 동안 짧게 울리고 사라짐.
+- 소리 종류별로 30ms에 한 번만 재생 (겹침 방지).
+
+## 파일 구조
+
+| 파일 | 내용 |
+| --- | --- |
+| `index.html` | p5.js와 스크립트 로드 |
+| `sketch.js` | 전체 흐름(setup/draw), 입력 처리 |
+| `drop.js` | `Drop` — 물방울: 뿌려짐, 중력, 화면 밖 판정 |
+| `field.js` | `Field` — repeller/attractor: 힘(`strength` 음수=밀어냄, 양수=당김), 소리 |
+| `obstacle.js` | `Obstacle` — 원 오브젝트: 충돌, 표면 따라 흐르기, 소리 |
+| `sound.js` | `playTone()`, `startAudio()` — Web Audio로 짧은 소리 |
+
+## 조절 포인트
+
+- 뿌리는 각도/세기: `drop.js`의 `random(20, 60)`, `random(3, 5)`
+- 힘의 세기: `sketch.js` `keyPressed()`의 `-300` / `300`
+- 소리 나는 거리: `field.js`의 `this.r`
+- 표면에서 튕기는 정도: `obstacle.js`의 `1.2` (1.0이면 더 붙어서 흐름)
+- 오브젝트 위치/크기: `sketch.js`의 `new Obstacle(width / 2, 380, 80)`
+
+## 참고
+
+- 소리는 p5.sound 대신 브라우저 기본 Web Audio API 사용 (p5 2.x용 p5.sound API가 달라서 단순하게).
