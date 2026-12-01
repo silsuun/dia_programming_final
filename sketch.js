@@ -21,7 +21,7 @@ function draw() {
   // 1. 물 붓기
   if (mouseIsPressed) {
     for (let i = 0; i < flow; i++) {
-      drops.push({ x: mouseX + random(-3, 3), y: 0, vy: random(2, 4) });
+      drops.push({ x: mouseX + random(-3, 3), y: 0, vx: 0, vy: random(2, 4) });
     }
   }
 
@@ -35,13 +35,28 @@ function draw() {
   for (let i = drops.length - 1; i >= 0; i--) {
     let d = drops[i];
     d.vy += 0.3;   // 중력
+    d.x += d.vx;
     d.y += d.vy;
 
-    if (dist(d.x, d.y, obj.x, obj.y) < obj.r) {
-      playHit(d.x);          // 부딪힘 → 소리
-      drops.splice(i, 1);
-    } else if (d.y > height) {
-      drops.splice(i, 1);    // 화면 밖
+    // 오브젝트에 닿으면: 표면 위로 밀어내고, 표면을 따라 흘러내리게
+    let dx = d.x - obj.x;
+    let dy = d.y - obj.y;
+    let dd = sqrt(dx * dx + dy * dy);
+    if (dd < obj.r) {
+      let nx = dx / dd;  // 표면의 바깥 방향
+      let ny = dy / dd;
+      d.x = obj.x + nx * obj.r;  // 표면으로 위치 보정
+      d.y = obj.y + ny * obj.r;
+      let vn = d.vx * nx + d.vy * ny;  // 표면 쪽으로 향하는 속도
+      if (vn < 0) {
+        d.vx -= 1.2 * vn * nx;   // 그 성분을 없애고 살짝 튕김
+        d.vy -= 1.2 * vn * ny;
+      }
+      playHit(d.x);  // 닿아 있는 동안 계속 소리
+    }
+
+    if (d.y > height) {
+      drops.splice(i, 1);    // 바닥(화면 밖)에 떨어지면 삭제
     } else {
       circle(d.x, d.y, 4);
     }
