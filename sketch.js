@@ -21,7 +21,14 @@ function draw() {
   // 1. 물 붓기
   if (mouseIsPressed) {
     for (let i = 0; i < flow; i++) {
-      drops.push({ x: mouseX + random(-3, 3), y: 0, vx: 0, vy: random(2, 4) });
+      // 물뿌리개: 마우스 위치(주둥이)에서 비스듬히 퍼지며 뿌려짐
+      let angle = radians(random(20, 60));  // 오른쪽 아래 방향, 퍼지는 각도
+      let speed = random(3, 5);
+      drops.push({
+        x: mouseX, y: mouseY,
+        vx: cos(angle) * speed,
+        vy: sin(angle) * speed,
+      });
     }
   }
 
