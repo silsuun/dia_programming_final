@@ -1,5 +1,5 @@
-// 물방울 하나
-class Drop {
+// 물방울 파티클 하나
+class Particle {
   constructor(x, y) {
     // 물뿌리개: 오른쪽 아래로 20~60도 퍼지며 뿌려짐
     let angle = radians(random(20, 60));
@@ -17,7 +17,7 @@ class Drop {
     this.pos.add(this.vel);
   }
 
-  isOffScreen() {
+  isDead() {
     return this.pos.y > height || this.pos.x < -50 || this.pos.x > width + 50;
   }
 

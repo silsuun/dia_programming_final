@@ -41,19 +41,34 @@ python -m http.server 8123
 | 파일 | 내용 |
 | --- | --- |
 | `index.html` | p5.js와 스크립트 로드 |
-| `sketch.js` | 전체 흐름(setup/draw), 입력 처리 |
-| `drop.js` | `Drop` — 물방울: 뿌려짐, 중력, 화면 밖 판정 |
-| `field.js` | `Field` — repeller/attractor: 힘(`strength` 음수=밀어냄, 양수=당김), 소리 |
-| `obstacle.js` | `Obstacle` — 원 오브젝트: 충돌, 표면 따라 흐르기, 소리 |
-| `sound.js` | `playTone()`, `startAudio()` — Web Audio로 짧은 소리 |
+| `sketch.js` | 물체 목록·소리·드래그·입력 처리 |
+| `particle_system.js` | `ParticleSystem` — 물방울 뿌리기(`emit`), 이동·상호작용·삭제·그리기(`run`) |
+| `interactor.js` | `Interactor`(부모)와 자식 `Repeller`, `Attractor`, `Obstacle` |
+| `particle.js` | `Particle` — 물방울 하나: 뿌려짐, 중력, 수명(`isDead`) |
+| `sound.js` | `Sound` — Web Audio로 짧은 소리, 종류별 겹침 방지 |
+
+## 객체 구조
+
+```
+sketch.js
+ ├─ ParticleSystem        emit(x, y) / run(interactors)
+ │   └─ Particle[]
+ ├─ Interactor[]          interact(particle) / show() / contains(x, y)
+ │   ├─ Repeller          밀어냄 + 낮은 소리
+ │   ├─ Attractor         당김 + 높은 소리
+ │   └─ Obstacle          충돌·흐르기 + 위치에 따른 소리
+ └─ Sound                 각 Interactor가 공유
+```
+
+- 새로운 물체를 추가하려면 `Interactor`를 상속하는 클래스를 만들고 `interact()`와 `show()`만 구현하면 됨. `ParticleSystem`은 수정할 필요 없음.
+- 모든 물체는 드래그로 옮길 수 있음 (원 오브젝트 포함).
 
 ## 조절 포인트
 
-- 뿌리는 각도/세기: `drop.js`의 `random(20, 60)`, `random(3, 5)`
-- 힘의 세기: `sketch.js` `keyPressed()`의 `-300` / `300`
-- 소리 나는 거리: `field.js`의 `this.r`
-- 표면에서 튕기는 정도: `obstacle.js`의 `1.2` (1.0이면 더 붙어서 흐름)
-- 오브젝트 위치/크기: `sketch.js`의 `new Obstacle(width / 2, 380, 80)`
+- 뿌리는 각도/세기: `particle.js`의 `random(20, 60)`, `random(3, 5)`
+- 힘의 세기 / 소리 나는 거리: `interactor.js`의 `this.strength`, `this.r`
+- 표면에서 튕기는 정도: `interactor.js` `Obstacle`의 `1.2` (1.0이면 더 붙어서 흐름)
+- 오브젝트 위치/크기: `sketch.js`의 `new Obstacle(width / 2, 380, sound, 80)`
 
 ## 참고
 
